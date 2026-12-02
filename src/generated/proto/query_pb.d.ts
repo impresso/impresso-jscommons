@@ -37,12 +37,19 @@ export declare type Filter = Message<"impresso.query.Filter"> & {
   precision?: FilterPrecision | undefined;
 
   /**
-   * DateRange daterange = 6 [deprecated=true]; // not used anymore, q is used instead
-   * repeated string uids = 7;
-   *
    * @generated from field: repeated string q = 5;
    */
   q: string[];
+
+  /**
+   * DateRange daterange = 6 [deprecated=true]; // not used anymore, q is used instead
+   * repeated string uids = 7;
+   *
+   * Human-readable display metadata
+   *
+   * @generated from field: optional string label = 8;
+   */
+  label?: string | undefined;
 };
 
 /**

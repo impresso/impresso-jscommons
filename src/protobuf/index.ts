@@ -96,6 +96,7 @@ const fromPbFilter = (pbFilter: PbFilter): Filter =>
         ? fromFilterPrecisionEnum(pbFilter.precision)
         : undefined,
     q: qFromArray(pbFilter.q),
+    label: pbFilter.label,
   });
 
 const toPbSearchQuery = (searchQuery: SearchQuery): PbSearchQuery => ({

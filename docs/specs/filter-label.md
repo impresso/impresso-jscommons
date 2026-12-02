@@ -1,6 +1,6 @@
 # Filter label
 
-Status: proposal; implementation has not started.
+Status: implemented.
 
 ## Goal
 
@@ -9,19 +9,19 @@ base64 protobuf serialization of both individual filters and search queries.
 The label is metadata for display, not a replacement for `q` or a change to
 search semantics.
 
-## Current behavior
+## Background
 
-- The public `Filter` type and JSON schema have no `label` property.
-- `Filter` in `proto/query.proto` uses field numbers 1-5 and reserves 6 and 7.
+- Before this change, the public `Filter` type and JSON schema had no `label`
+  property. The protobuf message used field numbers 1-5 and reserved 6 and 7.
 - `toPbFilter` spreads the input into the generated message, but
   `fromPbFilter` explicitly selects properties; adding a protobuf field alone
   would therefore not return the label to callers.
 - `SearchQuery` serializes each filter with the same conversion functions.
 - `optimizeFilters` groups filters by type, operator, context and precision,
-  and constructs new filter objects. It would currently drop labels even for
-  a single filter. `mergeFilters` delegates to `optimizeFilters`.
+  and constructs new filter objects. `mergeFilters` delegates to
+  `optimizeFilters`.
 
-## Proposed contract
+## Contract
 
 - Add `label?: string` to the public `Filter` type and an optional string
   property to the JSON schema. The label describes the filter as a whole,
@@ -35,19 +35,17 @@ search semantics.
   translation, validation beyond string type, or interpretation of label
   content is proposed.
 
-### Optimization decision for review
+### Optimization
 
 The existing optimizer can merge filters with different `q` values, so a single
-label cannot necessarily describe the merged result. Recommended behavior is
-to merge only filters whose labels are identical, including presence: absent
-and empty labels are distinct. Preserve the label on the resulting filter.
-Unlabeled filters retain their current grouping and output behavior.
+label cannot necessarily describe the merged result. Filters merge only when
+their labels are identical, including presence: absent and empty labels are
+distinct. The resulting filter retains its label. Unlabeled filters retain
+their previous grouping and output behavior.
 
 This may leave more filters after optimization and can affect downstream
-consumers that assume one filter per existing merge key. Confirm this behavior
-before implementation; alternatives include dropping conflicting labels or
-choosing a label, both of which lose information or can misrepresent a filter.
-The same rule would apply to `mergeFilters`.
+consumers that assume one filter per existing merge key. The same rule applies
+to `mergeFilters`.
 
 ## Compatibility
 

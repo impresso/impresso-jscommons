@@ -41,6 +41,23 @@ describe('optimizeFilters', () => {
 
     expect(optimizeFilters(filters)).toEqual(optimizedFilters);
   });
+
+  it('merges only filters with identical labels, preserving empty and missing labels', () => {
+    const filters = [
+      { type: 'string', q: 'a', label: 'one' },
+      { type: 'string', q: 'b', label: 'one' },
+      { type: 'string', q: 'c', label: 'two' },
+      { type: 'string', q: 'd', label: '' },
+      { type: 'string', q: 'e' },
+    ] satisfies Filter[];
+
+    expect(optimizeFilters(filters)).toEqual([
+      { type: 'string', q: ['a', 'b'], label: 'one' },
+      { type: 'string', q: 'c', label: 'two' },
+      { type: 'string', q: 'd', label: '' },
+      { type: 'string', q: 'e' },
+    ]);
+  });
 });
 
 describe('mergeFilters', () => {
@@ -85,6 +102,23 @@ describe('mergeFilters', () => {
 
     expect(mergeFilters(sets)).toEqual([
       { type: 'string', q: ['foo', 'bar'], op: 'AND' },
+    ]);
+  });
+
+  it('preserves labels and does not merge conflicting labels', () => {
+    const sets = [
+      [{ type: 'string', q: 'a', label: 'one' }],
+      [{ type: 'string', q: 'b', label: 'one' }],
+      [{ type: 'string', q: 'c', label: 'two' }],
+      [{ type: 'string', q: 'd', label: '' }],
+      [{ type: 'string', q: 'e' }],
+    ] satisfies Filter[][];
+
+    expect(mergeFilters(sets)).toEqual([
+      { type: 'string', q: ['a', 'b'], op: 'AND', label: 'one' },
+      { type: 'string', q: 'c', op: 'AND', label: 'two' },
+      { type: 'string', q: 'd', op: 'AND', label: '' },
+      { type: 'string', q: 'e', op: 'AND' },
     ]);
   });
 });

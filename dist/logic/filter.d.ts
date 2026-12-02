@@ -1,7 +1,7 @@
 import { Filter } from "../types/filter";
 /**
  * Optimize filters by merging filters of the same type with the same
- * context/precision where possible.
+ * context/precision and label where possible.
  */
 export declare function optimizeFilters(filters: Filter[]): Filter[];
 /**

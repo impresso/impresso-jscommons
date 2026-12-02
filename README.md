@@ -35,6 +35,18 @@ To add a new filter type (e.g. `PageNumber`):
 3. Run `npm run build` to rebuild `dist/` (including the updated `.d.ts` files) so the new type is reflected everywhere (`constants.ts` derives `Types` from the generated enum automatically).
 4. Add a test in [test/protobuf/index.test.ts](test/protobuf/index.test.ts) covering serialization/deserialization of the new filter type.
 
+## Filter labels
+
+Filters may have an optional `label` string for display, for example
+`{ type: 'person', q: 'id-123', label: 'Albert Einstein' }`. The label is
+serialized with the filter, including in search queries, but does not change
+the meaning of `q`. An empty label is distinct from an absent label.
+Filter optimization only merges filters with identical labels.
+
+Older versions can read labeled queries but may discard labels when
+deserializing and reserializing them. Labels can appear in serialized URLs
+and logs; consumers should handle them as untrusted display text.
+
 # Testing
 
 ```shell

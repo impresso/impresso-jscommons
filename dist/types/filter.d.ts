@@ -26,6 +26,7 @@ export declare const toFilterPrecisionEnum: (precision: FilterPrecision) => Filt
 export declare const fromFilterPrecisionEnum: (obj: FilterPrecisionEnum) => FilterPrecision;
 export interface Filter {
     q?: string[] | string;
+    label?: string;
     type: FilterType;
     context?: FilterContext;
     precision?: FilterPrecision;

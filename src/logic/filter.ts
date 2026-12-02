@@ -1,8 +1,8 @@
 import { Filter } from "../types/filter";
 
 const getFilterMergeKey = ({
-  type, op = 'OR', context = 'include', precision = 'exact',
-}: Filter) => `t:${type}-o:${op}-c:${context}-p:${precision}`;
+  type, op = 'OR', context = 'include', precision = 'exact', label,
+}: Filter) => `t:${type}-o:${op}-c:${context}-p:${precision}-l:${JSON.stringify(label)}`;
 
 const omitBy = <K extends string | number | symbol, V>(object: Record<K, V>, fn: (arg: V) => boolean): Record<K, V> => Object.keys(object).reduce((acc, key) => {
   const value = object[key as K];
@@ -12,7 +12,7 @@ const omitBy = <K extends string | number | symbol, V>(object: Record<K, V>, fn:
 
 /**
  * Optimize filters by merging filters of the same type with the same
- * context/precision where possible.
+ * context/precision and label where possible.
  */
 export function optimizeFilters(filters: Filter[]): Filter[] {
   const groupingMap = filters.reduce((map, filter) => {
@@ -24,7 +24,7 @@ export function optimizeFilters(filters: Filter[]): Filter[] {
   return [...groupingMap.entries()]
     .map(([, groupedFilters]) => {
       const {
-        type, context, precision, op,
+        type, context, precision, op, label,
       } = groupedFilters[0];
       const query = groupedFilters
         .flatMap(({ q }) => (Array.isArray(q) ? q : [q]))
@@ -35,6 +35,7 @@ export function optimizeFilters(filters: Filter[]): Filter[] {
         context,
         precision,
         op,
+        label,
         q: query.length > 1 ? query : query[0],
       }, (value) => value == null) as Filter;
     });
