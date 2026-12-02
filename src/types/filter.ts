@@ -115,6 +115,7 @@ export const fromFilterPrecisionEnum = (
 
 export interface Filter {
   q?: string[] | string;
+  label?: string;
   type: FilterType;
   context?: FilterContext;
   precision?: FilterPrecision;

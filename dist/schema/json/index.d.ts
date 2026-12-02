@@ -18,6 +18,10 @@ declare const _default: {
                 })[];
                 description: string;
             };
+            label: {
+                type: string;
+                description: string;
+            };
             type: {
                 type: string;
                 description: string;

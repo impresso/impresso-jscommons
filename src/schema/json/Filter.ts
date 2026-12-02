@@ -19,6 +19,10 @@ export default {
       ],
       description: "Query string or array of strings",
     },
+    label: {
+      type: "string",
+      description: "Human-readable label for the filter",
+    },
     type: {
       type: "string",
       description: "The filter type",

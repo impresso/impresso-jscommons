@@ -41,9 +41,43 @@ describe('Filter <-> protobuf', () => {
     const deserializedFilter = protobuf.filter.deserialize(base64String)
     expect(deserializedFilter).toEqual(testFilter)
   })
+
+  it.each([
+    ['Albert Einstein', false],
+    ['Émile 東京', true],
+    ['', false],
+    ['', true],
+  ])(
+    'round-trips the label %j on a filter (ignore unknown: %s)',
+    (label, ignoreUnknownProperties) => {
+      const filter = { type: 'person', q: 'id-123', label } satisfies Filter
+      const serialized = protobuf.filter.serialize(filter, ignoreUnknownProperties)
+      expect(protobuf.filter.deserialize(serialized, ignoreUnknownProperties)).toEqual(filter)
+    },
+  )
+
+  it('decodes an independently specified label field', () => {
+    // Field 3 is person (16); field 8 contains the UTF-8 string "Name".
+    const serialized = 'GBBCBE5hbWU='
+    const filter = { type: 'person', label: 'Name' } satisfies Filter
+    expect(protobuf.filter.deserialize(serialized)).toEqual(filter)
+    expect(protobuf.filter.serialize(filter)).toBe(serialized)
+  })
 })
 
 describe('SearchQuery <-> protobuf', () => {
+  it('round-trips labeled, empty-labeled, and unlabeled filters', () => {
+    const query = {
+      filters: [
+        { type: 'person', q: 'id-123', label: 'Émile 東京' },
+        { type: 'language', q: 'fr', label: '' },
+        { type: 'string', q: 'text' },
+      ],
+    } satisfies SearchQuery
+
+    expect(protobuf.searchQuery.deserialize(protobuf.searchQuery.serialize(query))).toEqual(query)
+  })
+
   it('multiple filters', () => {
     const testSearchQuery = {
       filters: [
@@ -304,5 +338,10 @@ describe('jsonSchemas', () => {
     expect(jsonSchemas).toBeDefined()
     expect(Object.keys(jsonSchemas).length).toBeGreaterThan(0)
     expect(jsonSchemas.Filter.title).toBe('Filter')
+  })
+
+  it('describes label as an optional string', () => {
+    expect(jsonSchemas.Filter.properties.label.type).toBe('string')
+    expect(jsonSchemas.Filter.required).not.toContain('label')
   })
 })
